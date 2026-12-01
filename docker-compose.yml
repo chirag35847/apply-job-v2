@@ -1,0 +1,71 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: linkedin_tracker
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  browser:
+    build: ./browser
+    restart: unless-stopped
+    shm_size: "1gb"
+    volumes:
+      - chrome-profile:/data/chrome-profile
+      - resume-files:/shared/resumes:ro
+    ports:
+      - "6080:6080" # noVNC web viewer (embedded by the frontend for login)
+      - "9223:9223" # Chrome DevTools Protocol, relayed from Chrome's loopback-only 9222
+
+  ollama:
+    image: ollama/ollama:latest
+    restart: unless-stopped
+    volumes:
+      - ollama-data:/root/.ollama
+    ports:
+      - "11434:11434"
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    depends_on:
+      - postgres
+      - browser
+      - ollama
+    environment:
+      DATABASE_URL: postgres://postgres:postgres@postgres:5432/linkedin_tracker?sslmode=disable
+      CHROME_CDP_URL: http://browser:9223
+      OLLAMA_URL: http://ollama:11434
+      OLLAMA_MODEL: qwen2.5:3b-instruct
+      RESUME_DIR: /shared/resumes
+      PORT: "8080"
+      ALLOWED_ORIGIN: http://localhost:5173
+    volumes:
+      - resume-files:/shared/resumes
+    ports:
+      - "8080:8080"
+
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "5173:5173"
+    environment:
+      VITE_API_URL: http://localhost:8080
+      VITE_NOVNC_URL: http://localhost:6080
+
+volumes:
+  pgdata:
+  chrome-profile:
+  resume-files:
+  ollama-data:
