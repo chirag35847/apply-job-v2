@@ -48,4 +48,21 @@ export const api = {
       body: JSON.stringify({ questionLabel, fieldType, answerValue }),
     }),
   deleteAnswer: (id) => request(`/api/answers/${id}`, { method: 'DELETE' }),
+
+  getResume: () => request('/api/resume'),
+  saveResume: (content) =>
+    request('/api/resume', { method: 'POST', body: JSON.stringify({ content }) }),
+  compileResume: (content) =>
+    request('/api/resume/compile', { method: 'POST', body: JSON.stringify({ content }) }),
+
+  tailorStart: (jobId) =>
+    request('/api/apply/tailor', { method: 'POST', body: JSON.stringify({ jobId }) }),
+  tailorRetryLine: (jobId, line, instruction) =>
+    request('/api/apply/tailor/retry-line', {
+      method: 'POST',
+      body: JSON.stringify({ jobId, line, instruction }),
+    }),
+  tailorApprove: (jobId) =>
+    request('/api/apply/tailor/approve', { method: 'POST', body: JSON.stringify({ jobId }) }),
+  tailorSkip: () => request('/api/apply/tailor/skip', { method: 'POST' }),
 }

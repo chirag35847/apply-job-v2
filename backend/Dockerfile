@@ -26,6 +26,14 @@ RUN set -eu; \
       "https://github.com/tectonic-typesetting/tectonic/releases/download/tectonic%400.17.0/${asset}"; \
     tar -xzf /tmp/tectonic.tar.gz -C /usr/local/bin tectonic; \
     rm /tmp/tectonic.tar.gz
+# Pre-warm tectonic's package-bundle cache at build time by compiling the
+# default resume here — otherwise the *first* compile at runtime has to
+# fetch everything (fonts, style files) over the network and can take a
+# couple of minutes. Baking the cache into the image means every container
+# starts ready to compile instantly, matching the rest of this stack's
+# "docker compose up and it just works" design.
+COPY internal/resumeseed/default_resume.tex /tmp/warm/resume.tex
+RUN cd /tmp/warm && tectonic resume.tex && rm -rf /tmp/warm
 COPY --from=build /out/server /server
 EXPOSE 8080
 ENTRYPOINT ["/server"]

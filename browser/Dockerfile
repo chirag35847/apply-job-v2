@@ -11,6 +11,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     dbus-x11 \
     ca-certificates \
     curl \
+    fluxbox \
     && rm -rf /var/lib/apt/lists/*
 
 RUN mkdir -p /data/chrome-profile

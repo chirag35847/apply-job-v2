@@ -59,8 +59,10 @@ func (s *Server) handleApplyStart(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	resumePath := s.approvedResumePathForJob(job.LinkedInJobID)
+
 	s.Scraper.Lock()
-	status, pending, err := s.Scraper.StartApply(job.LinkedInJobID, job.JobURL, s.dbLookup)
+	status, pending, err := s.Scraper.StartApply(job.LinkedInJobID, job.JobURL, resumePath, s.dbLookup)
 	s.Scraper.Unlock()
 	if err != nil {
 		s.clearApplySession()
@@ -104,8 +106,10 @@ func (s *Server) handleApplyAnswer(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
+	resumePath := s.approvedResumePathForJob(jobID)
+
 	s.Scraper.Lock()
-	status, pending, err := s.Scraper.ContinueApply(jobID, field, body.Value, s.dbLookup)
+	status, pending, err := s.Scraper.ContinueApply(jobID, field, body.Value, resumePath, s.dbLookup)
 	s.Scraper.Unlock()
 	if err != nil {
 		s.clearApplySession()

@@ -53,6 +53,22 @@ const scanFieldsJS = `
 		}
 		const asLabel = el.closest('label');
 		if (asLabel && asLabel.innerText.trim()) return asLabel.innerText.trim();
+		// Fallback for a question text that isn't programmatically
+		// associated at all (no <label>, no aria-*) — just visually placed
+		// near the field. Walk up a few ancestor levels and grab the first
+		// sibling text found alongside the field, excluding the field's own
+		// subtree.
+		let container = el.parentElement;
+		for (let hop = 0; hop < 4 && container; hop++) {
+			const text = Array.from(container.childNodes)
+				.filter(n => n !== el && !(n.nodeType === 1 && n.contains(el)))
+				.map(n => (n.textContent || '').trim())
+				.filter(Boolean)
+				.join(' ')
+				.trim();
+			if (text && text.length > 1 && text.length < 200) return text;
+			container = container.parentElement;
+		}
 		return '';
 	}
 	function groupLabel(el) {
@@ -68,7 +84,10 @@ const scanFieldsJS = `
 
 	const candidates = Array.from(document.querySelectorAll(
 		'input:not([data-lt-seen]), select:not([data-lt-seen]), textarea:not([data-lt-seen])'
-	)).filter(isVisible);
+	)).filter(el => el.type === 'file' || isVisible(el));
+	// File inputs are almost always visually hidden behind a styled "Upload"
+	// button that proxies the click to them, so the normal visibility check
+	// would skip them entirely — always include them regardless.
 
 	const out = [];
 	const handledRadioGroups = new Set();
@@ -102,6 +121,13 @@ const scanFieldsJS = `
 		el.setAttribute('data-lt-seen', '1');
 		if (el.type === 'checkbox') {
 			out.push({id: id, fieldType: 'checkbox', label: labelFor(el), hasValue: el.checked, required: !!el.required});
+			return;
+		}
+		if (el.type === 'file') {
+			// Resume/cover-letter upload. Never something to ask the user to
+			// "type an answer" to — handled separately by the apply engine,
+			// which uploads the tailored PDF here when one was approved.
+			out.push({id: id, fieldType: 'file', label: labelFor(el), hasValue: el.value.trim() !== '', required: !!el.required});
 			return;
 		}
 		const tag = el.tagName.toLowerCase();
@@ -155,8 +181,10 @@ type PendingField struct {
 
 // StartApply opens a job's Easy Apply modal and begins auto-filling it from
 // saved answers, stopping at the first unanswered question or once the
-// modal reaches its final review/submit step.
-func (s *Scraper) StartApply(jobID, jobURL string, lookup AnswerLookup) (*models.ApplyStatus, *PendingField, error) {
+// modal reaches its final review/submit step. If resumePath is non-empty,
+// it's uploaded into any resume/file field the form has (a path on the
+// browser container's filesystem — see the resume-files shared volume).
+func (s *Scraper) StartApply(jobID, jobURL, resumePath string, lookup AnswerLookup) (*models.ApplyStatus, *PendingField, error) {
 	runCtx, cancel := context.WithTimeout(s.ctx, 2*time.Minute)
 	defer cancel()
 
@@ -188,7 +216,7 @@ func (s *Scraper) StartApply(jobID, jobURL string, lookup AnswerLookup) (*models
 		return nil, nil, err
 	}
 
-	status, pending, err := s.resolveCurrentPage(runCtx, lookup)
+	status, pending, err := s.resolveCurrentPage(runCtx, lookup, resumePath)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -199,8 +227,10 @@ func (s *Scraper) StartApply(jobID, jobURL string, lookup AnswerLookup) (*models
 // ContinueApply fills in the one field the flow previously stopped on
 // (identified by the PendingField StartApply/ContinueApply last returned),
 // then keeps auto-filling from there the same way StartApply does, using
-// the same open modal.
-func (s *Scraper) ContinueApply(jobID string, field PendingField, value string, lookup AnswerLookup) (*models.ApplyStatus, *PendingField, error) {
+// the same open modal. resumePath should be passed through unchanged from
+// the StartApply call that began this session, in case a resume/file field
+// appears on a later page.
+func (s *Scraper) ContinueApply(jobID string, field PendingField, value, resumePath string, lookup AnswerLookup) (*models.ApplyStatus, *PendingField, error) {
 	runCtx, cancel := context.WithTimeout(s.ctx, 2*time.Minute)
 	defer cancel()
 
@@ -208,7 +238,7 @@ func (s *Scraper) ContinueApply(jobID string, field PendingField, value string, 
 		return nil, nil, fmt.Errorf("fill answered field: %w", err)
 	}
 
-	status, pending, err := s.resolveCurrentPage(runCtx, lookup)
+	status, pending, err := s.resolveCurrentPage(runCtx, lookup, resumePath)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -254,7 +284,7 @@ func (s *Scraper) CancelApply(ctx context.Context) error {
 // page and recurses once every field here is resolved; or reports
 // ready_to_submit once the modal's final action button is "Review" or
 // "Submit application" — which we deliberately never click ourselves.
-func (s *Scraper) resolveCurrentPage(ctx context.Context, lookup AnswerLookup) (*models.ApplyStatus, *PendingField, error) {
+func (s *Scraper) resolveCurrentPage(ctx context.Context, lookup AnswerLookup, resumePath string) (*models.ApplyStatus, *PendingField, error) {
 	prevButtonLabel := ""
 	noProgressStreak := 0
 
@@ -269,12 +299,38 @@ func (s *Scraper) resolveCurrentPage(ctx context.Context, lookup AnswerLookup) (
 		}
 
 		for _, f := range fields {
+			if f.FieldType == "file" {
+				// Never something to ask the user to type an answer to. If a
+				// tailored resume was approved for this application, attach
+				// it here; otherwise leave LinkedIn's own default resume
+				// selection alone.
+				if resumePath != "" {
+					if err := chromedp.Run(ctx, chromedp.SetUploadFiles(
+						fmt.Sprintf(`[data-lt-id="%s"]`, f.ID), []string{resumePath}, chromedp.ByQuery,
+					)); err != nil {
+						return nil, nil, fmt.Errorf("attach resume: %w", err)
+					}
+					time.Sleep(600 * time.Millisecond) // let the upload UI settle
+				}
+				continue
+			}
 			if f.HasValue {
 				continue
 			}
 			key := NormalizeQuestionKey(f.Label)
+			label := f.Label
 			if key == "" {
-				continue // no identifiable question text — nothing sensible to ask about or save
+				// Label detection failed outright. This must NOT be treated
+				// as "nothing to do" — that was a real bug: the field stays
+				// empty, LinkedIn's own validation silently blocks the
+				// advance, and the flow just spins until the stuck-detector
+				// gives up. Surface it instead, even without a good label,
+				// so the user can look at the browser panel and answer it;
+				// the key is scoped to this field id so it's at least
+				// resumable, even though it won't be reusable on another
+				// application the way a real label's key is.
+				label = "Unlabeled question — check the browser panel for context"
+				key = "unlabeled-" + f.ID
 			}
 			value, found, err := lookup(ctx, key)
 			if err != nil {
@@ -285,7 +341,7 @@ func (s *Scraper) resolveCurrentPage(ctx context.Context, lookup AnswerLookup) (
 					Status: "needs_answer",
 					Page:   page,
 					Question: &models.ApplyQuestion{
-						Key: key, Label: f.Label, FieldType: f.FieldType, Options: f.Options,
+						Key: key, Label: label, FieldType: f.FieldType, Options: f.Options,
 					},
 				}
 				pending := &PendingField{DataLtID: f.ID, FieldType: f.FieldType, Options: f.Options}

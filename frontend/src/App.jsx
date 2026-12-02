@@ -5,6 +5,8 @@ import FilterBar from './components/FilterBar.jsx'
 import JobList from './components/JobList.jsx'
 import ApplyModal from './components/ApplyModal.jsx'
 import SavedAnswers from './components/SavedAnswers.jsx'
+import TailorReview from './components/TailorReview.jsx'
+import ResumeEditor from './components/ResumeEditor.jsx'
 
 const emptyFilters = {
   keyword: '',
@@ -27,6 +29,12 @@ export default function App() {
   const [answers, setAnswers] = useState([])
   const [applyStatus, setApplyStatus] = useState(null)
   const [applyBusy, setApplyBusy] = useState(false)
+
+  const [tailorJob, setTailorJob] = useState(null)
+  const [tailorResult, setTailorResult] = useState(null)
+  const [tailorLoading, setTailorLoading] = useState(false)
+  const [tailorBusy, setTailorBusy] = useState(false)
+  const [retryingLine, setRetryingLine] = useState(null)
 
   const refreshLoginStatus = useCallback(async () => {
     setCheckingLogin(true)
@@ -121,7 +129,26 @@ export default function App() {
     }
   }
 
-  const handleApply = async (job) => {
+  // Clicking the Easy Apply badge always goes through tailoring review
+  // first — the actual application only starts once the user approves or
+  // explicitly skips tailoring.
+  const handleEasyApplyClick = async (job) => {
+    setTailorJob(job)
+    setTailorResult(null)
+    setTailorLoading(true)
+    setError(null)
+    try {
+      const result = await api.tailorStart(job.linkedinJobId)
+      setTailorResult(result)
+    } catch (e) {
+      setError(e.message)
+      setTailorJob(null)
+    } finally {
+      setTailorLoading(false)
+    }
+  }
+
+  const startApplyFlow = async (job) => {
     setApplyBusy(true)
     setError(null)
     try {
@@ -131,6 +158,56 @@ export default function App() {
       setError(e.message)
     } finally {
       setApplyBusy(false)
+    }
+  }
+
+  const handleTailorApprove = async () => {
+    setTailorBusy(true)
+    setError(null)
+    try {
+      await api.tailorApprove(tailorJob.linkedinJobId)
+      const job = tailorJob
+      setTailorJob(null)
+      setTailorResult(null)
+      await startApplyFlow(job)
+    } catch (e) {
+      setError(e.message)
+    } finally {
+      setTailorBusy(false)
+    }
+  }
+
+  const handleTailorSkip = async () => {
+    setTailorBusy(true)
+    setError(null)
+    try {
+      await api.tailorSkip()
+      const job = tailorJob
+      setTailorJob(null)
+      setTailorResult(null)
+      await startApplyFlow(job)
+    } catch (e) {
+      setError(e.message)
+    } finally {
+      setTailorBusy(false)
+    }
+  }
+
+  const handleTailorCancel = () => {
+    setTailorJob(null)
+    setTailorResult(null)
+  }
+
+  const handleTailorRetryLine = async (line, instruction) => {
+    setRetryingLine(line)
+    setError(null)
+    try {
+      const result = await api.tailorRetryLine(tailorJob.linkedinJobId, line, instruction)
+      setTailorResult(result)
+    } catch (e) {
+      setError(e.message)
+    } finally {
+      setRetryingLine(null)
     }
   }
 
@@ -189,32 +266,51 @@ export default function App() {
         </div>
       )}
 
-      <LoginPanel
-        loggedIn={loggedIn}
-        checking={checkingLogin}
-        onStartLogin={handleStartLogin}
-        onRefreshStatus={refreshLoginStatus}
+      <div className="layout">
+        <div className="layout__pane layout__pane--left">
+          <LoginPanel
+            loggedIn={loggedIn}
+            checking={checkingLogin}
+            onStartLogin={handleStartLogin}
+            onRefreshStatus={refreshLoginStatus}
+          />
+
+          <SavedAnswers answers={answers} onAdd={handleAddAnswer} onDelete={handleDeleteAnswer} />
+
+          <FilterBar
+            filters={filters}
+            onChange={setFilters}
+            onFetchJobs={handleFetchJobs}
+            fetching={fetching}
+            jobCount={jobs.length}
+          />
+
+          <main>
+            <JobList
+              jobs={jobs}
+              favorites={favorites}
+              onToggleFavorite={handleToggleFavorite}
+              onApply={handleEasyApplyClick}
+              applyBusy={applyBusy || tailorLoading || tailorBusy}
+            />
+          </main>
+        </div>
+
+        <div className="layout__pane layout__pane--right">
+          <ResumeEditor />
+        </div>
+      </div>
+
+      <TailorReview
+        result={tailorResult}
+        loading={tailorLoading}
+        busy={tailorBusy}
+        retryingLine={retryingLine}
+        onRetryLine={handleTailorRetryLine}
+        onApprove={handleTailorApprove}
+        onSkip={handleTailorSkip}
+        onCancel={handleTailorCancel}
       />
-
-      <SavedAnswers answers={answers} onAdd={handleAddAnswer} onDelete={handleDeleteAnswer} />
-
-      <FilterBar
-        filters={filters}
-        onChange={setFilters}
-        onFetchJobs={handleFetchJobs}
-        fetching={fetching}
-        jobCount={jobs.length}
-      />
-
-      <main>
-        <JobList
-          jobs={jobs}
-          favorites={favorites}
-          onToggleFavorite={handleToggleFavorite}
-          onApply={handleApply}
-          applyBusy={applyBusy}
-        />
-      </main>
 
       <ApplyModal
         status={applyStatus}

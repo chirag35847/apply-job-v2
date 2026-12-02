@@ -22,9 +22,180 @@ body {
 }
 
 .app {
-  max-width: 1100px;
+  max-width: 1800px;
   margin: 0 auto;
   padding: 24px 20px 60px;
+}
+
+/* Split layout: job tracker | resume editor */
+.layout {
+  display: flex;
+  gap: 24px;
+  align-items: flex-start;
+}
+.layout__pane--left {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 1100px;
+}
+.layout__pane--right {
+  flex: 1 1 0;
+  min-width: 0;
+  position: sticky;
+  top: 24px;
+}
+@media (max-width: 1000px) {
+  .layout {
+    flex-direction: column;
+  }
+  .layout__pane--left,
+  .layout__pane--right {
+    max-width: 100%;
+    width: 100%;
+    position: static;
+  }
+}
+
+/* Resume editor */
+.resume-editor {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 48px);
+}
+.resume-editor__toolbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.resume-editor__toolbar h2 {
+  font-size: 15px;
+  margin: 0;
+  flex: 1;
+}
+.resume-editor__dirty {
+  font-size: 12px;
+  color: var(--text-dim);
+}
+.resume-editor__dirty--on { color: var(--yellow); }
+.resume-editor__body {
+  display: flex;
+  gap: 12px;
+  flex: 1;
+  min-height: 0;
+}
+.resume-editor__textarea {
+  flex: 1;
+  min-width: 0;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  font-family: 'SF Mono', Menlo, Consolas, monospace;
+  font-size: 12px;
+  line-height: 1.5;
+  padding: 10px;
+  resize: none;
+}
+.resume-editor__preview {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+  display: flex;
+}
+.resume-editor__pdf {
+  width: 100%;
+  height: 100%;
+  border: none;
+  background: #fff;
+}
+.resume-editor__log {
+  margin: 0;
+  padding: 10px;
+  font-size: 11px;
+  color: var(--red);
+  overflow: auto;
+  white-space: pre-wrap;
+  width: 100%;
+}
+
+/* Tailor review modal */
+.tailor-modal { max-width: 640px; }
+.tailor-edits { margin-bottom: 14px; }
+.tailor-edits h4 {
+  font-size: 12px;
+  color: var(--text-dim);
+  margin: 0 0 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.tailor-edit {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 8px 10px;
+  margin-bottom: 6px;
+  font-size: 12px;
+  font-family: 'SF Mono', Menlo, Consolas, monospace;
+}
+.tailor-edit__old { color: var(--red); text-decoration: line-through; opacity: 0.8; }
+.tailor-edit__new { color: var(--green); }
+.tailor-edit--rejected { opacity: 0.6; margin-top: 6px; }
+.tailor-rejected {
+  font-size: 12px;
+  color: var(--text-dim);
+  margin-bottom: 14px;
+}
+.tailor-rejected summary { cursor: pointer; }
+
+.tailor-line {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px;
+  margin-bottom: 10px;
+}
+.tailor-line__old {
+  color: var(--red);
+  text-decoration: line-through;
+  opacity: 0.8;
+  font-size: 12px;
+  font-family: 'SF Mono', Menlo, Consolas, monospace;
+  margin-bottom: 4px;
+  word-break: break-word;
+}
+.tailor-line__new {
+  color: var(--green);
+  font-size: 12px;
+  font-family: 'SF Mono', Menlo, Consolas, monospace;
+  margin-bottom: 8px;
+  word-break: break-word;
+}
+.tailor-line__retry {
+  display: flex;
+  gap: 6px;
+}
+.input--small-text {
+  flex: 1;
+  font-size: 12px;
+  padding: 6px 8px;
+}
+.tailor-line__retry .btn { white-space: nowrap; }
+
+.tailor-pdf-toggle { margin-bottom: 14px; }
+.tailor-pdf {
+  width: 100%;
+  height: 400px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  margin-top: 8px;
+  background: #fff;
 }
 
 .app__header h1 {
@@ -299,6 +470,12 @@ body {
   padding: 22px;
   width: 100%;
   max-width: 440px;
+  /* Some Easy Apply questions (e.g. a nationality picker) offer a hundred-
+     plus options rendered as individual buttons below — without a height
+     cap + its own scrollbar, the modal just grows without bound and can
+     push well past the viewport. */
+  max-height: 85vh;
+  overflow-y: auto;
 }
 .apply-modal--ok { border-color: var(--green); }
 .apply-modal--warn { border-color: var(--yellow); }
@@ -310,6 +487,8 @@ body {
   flex-wrap: wrap;
   gap: 8px;
   margin-bottom: 14px;
+  max-height: 260px;
+  overflow-y: auto;
 }
 .btn--option {
   background: var(--surface-2);

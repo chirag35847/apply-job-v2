@@ -14,6 +14,15 @@ rm -f /tmp/.X99-lock /tmp/.X11-unix/X99
 Xvfb :99 -screen 0 1600x900x24 -ac &
 sleep 1
 
+# A window manager, so Chrome's child popup windows (native <select>
+# dropdowns, context menus) get positioned and sized correctly. Without one,
+# there's nothing to constrain these — they're genuinely separate X11
+# windows on Linux, not drawn inside Chrome's own canvas — and they can
+# render oversized, spilling across the whole virtual screen (observed with
+# a long country-picker dropdown). fluxbox is minimal and headless-friendly.
+fluxbox &
+sleep 1
+
 # VNC server exposing that display.
 x11vnc -display :99 -nopw -forever -shared -rfbport 5900 -quiet &
 sleep 1

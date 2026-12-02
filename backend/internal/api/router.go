@@ -9,12 +9,16 @@ import (
 	"github.com/go-chi/cors"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"linkedin-tracker/backend/internal/scraper"
+	"linkedin-tracker/backend/internal/tailor"
 )
 
 // Server bundles the dependencies every handler needs.
 type Server struct {
-	Pool    *pgxpool.Pool
-	Scraper *scraper.Scraper
+	Pool        *pgxpool.Pool
+	Scraper     *scraper.Scraper
+	OllamaURL   string
+	OllamaModel string
+	ResumeDir   string // shared volume also mounted into the browser container
 
 	// applyMu guards the single in-progress Easy Apply session below. Only
 	// one can be active at a time — same constraint as the rest of the app,
@@ -23,6 +27,15 @@ type Server struct {
 	applyActive bool
 	applyJobID  string
 	pending     *scraper.PendingField
+
+	// tailorMu guards the most recently generated (and possibly approved)
+	// tailored resume. Only one at a time, same reasoning — tailoring is
+	// always "for the job I'm about to apply to right now".
+	tailorMu       sync.Mutex
+	tailorJobID    string
+	tailorResult   *tailor.Result
+	tailorApproved bool
+	tailorPDFPath  string
 }
 
 // NewRouter wires up every route.
@@ -54,10 +67,18 @@ func NewRouter(s *Server, allowedOrigin string) http.Handler {
 		r.Post("/apply/start", s.handleApplyStart)
 		r.Post("/apply/answer", s.handleApplyAnswer)
 		r.Post("/apply/cancel", s.handleApplyCancel)
+		r.Post("/apply/tailor", s.handleApplyTailor)
+		r.Post("/apply/tailor/retry-line", s.handleApplyTailorRetryLine)
+		r.Post("/apply/tailor/approve", s.handleApplyTailorApprove)
+		r.Post("/apply/tailor/skip", s.handleApplyTailorSkip)
 
 		r.Get("/answers", s.handleListAnswers)
 		r.Post("/answers", s.handleUpsertAnswer)
 		r.Delete("/answers/{id}", s.handleDeleteAnswer)
+
+		r.Get("/resume", s.handleGetResume)
+		r.Post("/resume", s.handleSaveResume)
+		r.Post("/resume/compile", s.handleCompileResume)
 	})
 
 	return r

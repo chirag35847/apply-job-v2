@@ -1,0 +1,281 @@
+%-------------------------
+% Resume in Latex
+% Author : Jake Gutierrez
+% Based off of: https://github.com/sb2nov/resume
+% License : MIT
+%------------------------
+
+\documentclass[letterpaper,11pt]{article}
+
+\usepackage{latexsym}
+\usepackage[empty]{fullpage}
+\usepackage{titlesec}
+\usepackage{marvosym}
+\usepackage[usenames,dvipsnames]{color}
+\usepackage{verbatim}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{fancyhdr}
+\usepackage[english]{babel}
+\usepackage{tabularx}
+\usepackage{fontawesome5}
+\usepackage{multicol}
+\setlength{\multicolsep}{-3.0pt}
+\setlength{\columnsep}{-1pt}
+% pdfTeX-only (ATS text-extraction quality); guarded so this file also
+% compiles cleanly under XeTeX-only engines like tectonic, with no
+% behavior change under pdflatex.
+\ifdefined\pdfgentounicode
+  \input{glyphtounicode}
+\fi
+
+
+%----------FONT OPTIONS----------
+% sans-serif
+% \usepackage[sfdefault]{FiraSans}
+% \usepackage[sfdefault]{roboto}
+% \usepackage[sfdefault]{noto-sans}
+% \usepackage[default]{sourcesanspro}
+
+% serif
+% \usepackage{CormorantGaramond}
+% \usepackage{charter}
+
+
+\pagestyle{fancy}
+\fancyhf{} % clear all header and footer fields
+\fancyfoot{}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+
+% Adjust margins
+\addtolength{\oddsidemargin}{-0.6in}
+\addtolength{\evensidemargin}{-0.5in}
+\addtolength{\textwidth}{1.19in}
+\addtolength{\topmargin}{-.7in}
+\addtolength{\textheight}{1.4in}
+
+\urlstyle{same}
+
+\raggedbottom
+\raggedright
+\setlength{\tabcolsep}{0in}
+
+% Sections formatting
+\titleformat{\section}{
+  \vspace{-4pt}\scshape\raggedright\large\bfseries
+}{}{0em}{}[\color{black}\titlerule \vspace{-5pt}]
+
+% Ensure that generate pdf is machine readable/ATS parsable
+\ifdefined\pdfgentounicode
+  \pdfgentounicode=1
+\fi
+
+%-------------------------
+% Custom commands
+\newcommand{\resumeItem}[1]{
+  \item\small{
+    {#1 \vspace{-2pt}}
+  }
+}
+
+\newcommand{\classesList}[4]{
+    \item\small{
+        {#1 #2 #3 #4 \vspace{-2pt}}
+  }
+}
+
+\newcommand{\resumeSubheading}[4]{
+  \vspace{-2pt}\item
+    \begin{tabular*}{1.0\textwidth}[t]{l@{\extracolsep{\fill}}r}
+      \textbf{#1} & \textbf{\small #2} \\
+      \textit{\small#3} & \textit{\small #4} \\
+    \end{tabular*}\vspace{-7pt}
+}
+
+\newcommand{\resumeSubSubheading}[2]{
+    \item
+    \begin{tabular*}{0.97\textwidth}{l@{\extracolsep{\fill}}r}
+      \textit{\small#1} & \textit{\small #2} \\
+    \end{tabular*}\vspace{-7pt}
+}
+
+\newcommand{\resumeProjectHeading}[2]{
+    \item
+    \begin{tabular*}{1.001\textwidth}{l@{\extracolsep{\fill}}r}
+      \small#1 & \textbf{\small #2}\\
+    \end{tabular*}\vspace{-7pt}
+}
+
+\newcommand{\resumeSubItem}[1]{\resumeItem{#1}\vspace{-4pt}}
+
+\renewcommand\labelitemi{$\vcenter{\hbox{\tiny$\bullet$}}$}
+\renewcommand\labelitemii{$\vcenter{\hbox{\tiny$\bullet$}}$}
+
+\newcommand{\resumeSubHeadingListStart}{\begin{itemize}[leftmargin=0.0in, label={}]}
+\newcommand{\resumeSubHeadingListEnd}{\end{itemize}}
+\newcommand{\resumeItemListStart}{\begin{itemize}}
+\newcommand{\resumeItemListEnd}{\end{itemize}\vspace{-5pt}}
+
+%-------------------------------------------
+%%%%%%  RESUME STARTS HERE  %%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+\begin{document}
+
+%----------HEADING----------
+% \begin{tabular*}{\textwidth}{l@{\extracolsep{\fill}}r}
+%   \textbf{\href{http://sourabhbajaj.com/}{\Large Sourabh Bajaj}} & Email : \href{mailto:sourabh@sourabhbajaj.com}{sourabh@sourabhbajaj.com}\\
+%   \href{http://sourabhbajaj.com/}{http://www.sourabhbajaj.com} & Mobile : +1-123-456-7890 \\
+% \end{tabular*}
+
+\begin{center}
+    {\Huge \scshape Chirag Mittal} \\ \vspace{1pt}
+    Sector 7 HSR Layout , Bengaluru, Karnataka \\ \vspace{1pt}
+
+    \href{tel:+918527288876}{\raisebox{-0.2\height}\faPhone\  \underline{+918527288876}} ~
+    \href{mailto:chirag35847@gmail.com}{\raisebox{-0.2\height}\faEnvelope\  \underline{chirag35847@gmail.com}} ~
+    \href{https://www.linkedin.com/in/chirag35847/}{\raisebox{-0.2\height}\faLinkedin\ \underline{linkedin.com/in/chirag35847}}  ~
+    \href{https://leetcode.com/chirag1293/}{\raisebox{-0.2\height}\faCode\ \underline{leetcode.com/chirag1293}}  ~
+    \vspace{-8pt}
+
+    % \small \raisebox{-0.1\height}\faPhone\ 123-456-7890 ~ \href{mailto:x@gmail.com}{\raisebox{-0.2\height}\faEnvelope\  \underline{email@gmail.com}} ~
+    % \href{https://linkedin.com/in//}{\raisebox{-0.2\height}\faLinkedin\ \underline{linkedin.com/in/username}}  ~
+    % \href{https://github.com/}{\raisebox{-0.2\height}\faGithub\ \underline{github.com/username}}
+    % \vspace{-8pt}
+\end{center}
+
+
+%-----------EXPERIENCE-----------
+\section{Experience}
+  \resumeSubHeadingListStart
+
+\resumeSubheading {Slice}{June 2026 -- Present} {Software Development Engineer II }{OnSite - Bengaluru} \resumeItemListStart
+\resumeItem{Built and designed \textbf{video and audio calling} capabilities for the customer support platform.}
+
+\resumeItem{Handled incidents, wrote RCA's, improved data confidentiality and access control using API level RBAC}
+\resumeItem{Participated in \textbf{Disaster Recovery (DR) drills} to ensure service health and reliability.}
+
+ \resumeItemListEnd
+
+    \resumeSubheading
+  {Slice}{Dec 2024 -- May 2026}
+  {Software Development Engineer I }{OnSite - Bengaluru}
+  \resumeItemListStart
+
+\resumeItem{Led migration and consolidation of 5+ CX services into a new Go-based architecture, migrating APIs, workers, IVR flows, ticketing modules, and production data across legacy systems.}
+
+    \resumeItem{Designed and built \textbf{Voice Pay}, enabling conversational UPI payments using real-time audio streaming, speech activity detection, LLM-powered conversational flows, and Convobot integrations.}
+    \resumeItem{Owned end-to-end migration of \textbf{Convobot} from DS infrastructure to CX platform, setting up multi-environment deployments, Redis clusters, Kafka integrations, ECRs, IAM roles, Secrets Manager, observability, and release pipelines.}
+    \resumeItem{Built and shipped \textbf{Voice Note} support for customer support workflows including media upload, translation pipelines, AWS Translate integration, and mobile app coordination, achieving production adoption across support channels.}
+
+    \resumeItem{Improved automated customer resolution flows by enhancing decision-tree (DT) systems for fraud, savings, UPI, and credit-card support journeys, significantly reducing live-agent escalations and routing leaks.}
+
+    \resumeItem{Optimized IVR and chatbot routing systems, reducing incorrect agent transfers by 67\% through business-driven queue management and automated workflows.}
+
+    \resumeItem{Led reliability and engineering hygiene initiatives across CX services including lint-reduction campaigns, vulnerability fixes, observability improvements (Sentry, Langfuse, Mixpanel), rate-limiting, and production hardening.}
+
+    \resumeItem{Drove 50+ production releases and participated in on-call rotations, p0 debugging, and incident response across chatbot, IVR, ticketing, and Convobot systems.}
+
+  \resumeItemListEnd
+
+      \resumeSubheading
+      {Finbox}{Jan 2024 -- Dec 2024}
+      {Software Developer Engineer}{OnSite - Bengaluru}
+      \resumeItemListStart
+        \resumeItem{Built Rust microservice for efficient CPU usage, cut credit card extraction to 12s using compute instances.}
+        \resumeItem{Optimized DB queries with caching, indexing, and batching; reduced CPU from 45\% to 13–20\%.}
+        \resumeItem{Designed and optimized critical business logic, monitoring, and alerting systems, achieving a 3\% reduction in unextracted cases.}
+        \resumeItem{Better flagging of overdraft accounts reached, pushing the \textbf{flagging to over 90\% }which helped in loan disbursing.}
+        \resumeItem{Accomplished \textbf{latency reduction of 50-70 seconds} in critical business logic for producing enriched data by profiling, implementing memoization, and optimized logic. This improvement resulted in faster turnarounds and downscaling}
+        \resumeItem{Implemented RBAC using Casbin, managed authentication with tokens with 24 hour Time To Live in redis.}
+        \resumeItem{Successfully \textbf{delivered 0 open client tickets} during the on-call period, resolving all client tickets within TAT.}
+      \resumeItemListEnd
+
+    \resumeSubheading
+      {Finbox}{Oct 2023 -- Dec 2023}
+      {Software Developer Intern}{OnSite - Bengaluru}
+      \resumeItemListStart
+        \resumeItem{Contributed to internal tooling, Formulated features which brought down \textbf{ticket closing time to 24 hours}.}
+        \resumeItem{Learnt managing and developing scalable systems with AWS Services, Serverless Functions, S3, DynamoDB, EC2, Background jobs and Batch processes. Data warehousing to Redshift and Alerting through DataDog.}
+      \resumeItemListEnd
+
+  \resumeSubheading
+      {Asira}{Jun 2023 -- Oct 2023}
+      {Software Developer Intern}{Remote}
+      \resumeItemListStart
+      \resumeItem{Introduced RBAC by creating 3 roles: Practitioner, Admin, and Office for logic segregation and access control.}
+      \resumeItem{Carefully choose color palette, icons and integrated Mixpanel for better user experience and monitoring.}
+        \resumeItem{Reduced load times for patients and appointment modules by over 50\%, Built paging, sorting and searching across patient record set of 10k records, permissions and admin, enforced plan rules throughout, Implemented APIs and more}
+        \resumeItem{Learned Prisma ORM and serverside rendering to enhance SEO in Single Page Apps, reduced load times.}
+      \resumeItemListEnd
+  \resumeSubHeadingListEnd
+\vspace{-14pt}
+
+%-----------EDUCATION-----------
+\section{Education}
+  \resumeSubHeadingListStart
+    \resumeSubheading
+      {Indian Institute Of Information Technology, Dharwad}{}
+      {Bachelor of Technology in Data Science and AI, GPA: 9.26/10}{Dharwad, Karnataka}
+  \resumeSubHeadingListEnd
+
+%-----------PROGRAMMING SKILLS-----------
+
+\section{Technical Skills}
+            \resumeItemListStart
+                \resumeItem{\textbf{Observability/Infra}{: Kafka, Redis, AWS, Postgres, } \\}
+\resumeItem{\textbf{Frontend}{: React.js, Next.js, JavaScript} \\}
+\resumeItem{\textbf{Languages}{: Go, Python, JavaScript, C++} \\}
+            \resumeItemListEnd
+
+%-----------PROJECTS-----------
+\section{Projects}
+    \vspace{-5pt}
+
+    \resumeSubHeadingListStart
+    \resumeProjectHeading
+          {\textbf{Scholar Chat} $|$ \emph{MERN, EJS, Socket.io
+  } \href{https://github.com/chirag35847/Scholar-Chat}{\raisebox{-0.2\height}\faGithub\ \underline{Repo Link}}  ~}{Feb 2022 - Nov 2022}
+          \resumeItemListStart
+            \resumeItem{Created a research communication tool integrating ORCID-Oauth, with Group and Individual chat and real-time updates using socket.io that uses TCP connections, closed the connection at 10 seconds of inactivity.}
+            \resumeItem{Learnt end to end product planning, development, deployment and delivery, in collaboration with 2 institutes.}
+            \resumeItem{Read documentation, Googled a lot of stuff and watched tutorials for the successful completion.}
+          \resumeItemListEnd
+    \resumeSubHeadingListEnd
+
+%
+
+
+\section{Achievements}
+\vspace{-5pt}
+            \resumeItemListStart
+                \resumeItem{Among top 2000/16809 teams, out of 400000+ participants in Flipkart Grid 4.0}
+                \resumeItem{Ranked 527 of 20179 participants in Leetcode Biweekly Contest 119 and 823 of 21432 in Biweekly Contest 116}
+                \resumeItem{Secured first prize in IIT Dharwad's DevHack 4.0 for developing "Curriculum Network," an interactive solution utilizing computer vision, MERN, and GPT technologies to enhance learning and doubt-solving experiences.}
+            \resumeItemListEnd
+
+\vspace{-15pt}
+%-----------INVOLVEMENT---------------
+\section{Extracurricular}
+            \resumeItemListStart
+                \resumeItem{Senior Member of Club Velocity @IIITDWD, contributed to club projects, mentored and interviewed juniors.}
+                \resumeItem{Delivered 2 sessions on Rest-Api development and Git-Github, taught end to end development and deployment.}
+                \resumeItem{Mentoring sessions for the juniors on how to get started with software development and DSA.}
+            \resumeItemListEnd
+
+\end{document}
+
+
+
+% \section{Courses}
+%     \resumeSubHeadingListStart
+%             \resumeItemListStart
+%                 \resumeItem{\href{https://www.coursera.org/account/accomplishments/specialization/FUXJMQ5QCFQB}{\raisebox{-0.2\height}{Machine Learning Specialization}}}
+%                 \resumeItem{\href{https://www.udemy.com/certificate/UC-c7ac8ee0-0256-4ff8-b46f-332dab85e4f3/}{\raisebox{-0.2\height}{React - The Complete Guide (incl Hooks, React Router, Redux )
+% }}}
+%                 \resumeItem{\href{https://www.udemy.com/certificate/UC-4b999001-570d-4658-aea7-bb8e9d5d51aa/}{\raisebox{-0.2\height}{Flutter Dart - The Complete Guide [2022 Edition]
+% }}}
+%                 \resumeItem{\href{https://www.udemy.com/certificate/UC-ec29d44d-a9bc-46b4-bfef-8359a6f616a0/}{\raisebox{-0.2\height}{React, NodeJS, Express MongoDB - The MERN Fullstack}}}
+%             \resumeItemListEnd
+    % \resumeSubHeadingListEnd
